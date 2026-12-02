@@ -54,3 +54,5 @@ This is an implementation audit, not a certification that all runtime checks hav
 - [DEPLOYMENT.md](DEPLOYMENT.md) — hosted setup and smoke commands.
 - [PROMPT_EXPERIMENT.md](PROMPT_EXPERIMENT.md) — repeatable procedure for actual LLM evidence.
 - [CI results](https://github.com/Vishal-Mernstack/assement/actions) — previous pass and latest verification runs.
+
+- [SECURITY.md](SECURITY.md) — actual audit findings and patch decisions; latest CI gate must pass.
