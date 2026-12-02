@@ -1,0 +1,31 @@
+name: OptionLens verification
+on: [push, pull_request]
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 01-Part-A-OptionLens/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx prisma generate
+      - run: npm test
+      - run: npm run build
+      - run: npm run lint
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 01-Part-A-OptionLens/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - run: npm run lint
