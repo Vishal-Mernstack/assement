@@ -41,3 +41,20 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: 01-Part-A-OptionLens
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: docker compose up --build -d --wait
+      - run: node scripts/smoke.mjs
+      - if: always()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down -v

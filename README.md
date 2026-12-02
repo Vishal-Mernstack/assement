@@ -24,4 +24,4 @@ Buy one 24,000 call at 150 and sell one 24,200 call at 70, 75 units each. Net de
 
 ## Submission status
 
-Source, sample CSV, tests and draft documentation committed. Runtime verification, live hosting URL, demo recording and candidate review of written answers are outstanding. See Part A README for architecture, limitations and deployment steps.
+Source, sample CSV, tests and draft documentation committed. Initial CI: frontend build/lint, 11 API tests and Part B tests passed; API compilation failed on nullable Mongoose premium and was fixed. Latest workflow includes an end-to-end Docker smoke test. Live hosting URL, demo recording and candidate review of written answers remain outstanding. See Part A README for architecture, limitations and deployment steps.

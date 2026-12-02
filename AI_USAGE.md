@@ -17,3 +17,7 @@ The initial implementation also treats premiums below undiscounted intrinsic val
 ## Verification and honesty
 
 AI generated the code; it does not establish that a build or tests passed. No real LLM output was observed because no API key was available in this session. The Part C bad-output example is explicitly synthetic. Do not represent it as a real provider run. The candidate should execute the project, record real observations, add any follow-up prompts actually used, and explain the engine independently.
+
+## Follow-up verification
+
+Actual prompt: "now make it fully like deeply analaysis then build the entire system". The initial CI run demonstrated a real AI-generated defect: Mongoose infers LTP as number | null, but the strategy service only excluded undefined, so TypeScript refused to compile. The fix validates that the stored LTP is a finite number before constructing a Leg. This was detected from the GitHub Actions compiler log, not inferred. Initial CI also reported dependency audit vulnerabilities; these must be reviewed against production dependencies before deployment. Added integration smoke tests, more engine checks and one optional scenario feature. No external LLM response was observed.

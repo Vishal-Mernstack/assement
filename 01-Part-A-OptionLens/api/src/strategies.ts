@@ -3,8 +3,8 @@ import mongoose from 'mongoose';
 import {Database,DatabaseModule,Results} from './database';
 import {AuthModule,AuthGuard,AuthRequest} from './auth';
 import {ChainModule,ChainService} from './chains';
-import {StrategyDto} from './dto';
-import {analyze,timeToExpiry,Leg} from './engine';
+import {StrategyDto,ScenarioDto} from './dto';
+import {analyze,timeToExpiry,Leg,scenario} from './engine';
 import {ExplainModule,ExplainService} from './explain';
 @Injectable() export class StrategyService{
   constructor(private db:Database,private chains:ChainService,private explainService:ExplainService){}
@@ -17,6 +17,7 @@ import {ExplainModule,ExplainService} from './explain';
   list(ownerId:string){return this.db.strategy.findMany({where:{ownerId},include:{legs:true},orderBy:{createdAt:'desc'}});}
   async calculate(ownerId:string,dto:StrategyDto){const {c,legs}=await this.prepare(ownerId,dto);const r=Number(process.env.RISK_FREE_RATE??.065);const t=timeToExpiry(c.expiry!,c.snapshotTime!);const data=analyze(legs,c.lotSize!,c.spot!,t,r);return Results.create({ownerId,chainId:dto.chainId,name:dto.name,data});}
   async result(ownerId:string,id:string){if(!mongoose.isValidObjectId(id))throw new NotFoundException();const result=await Results.findOne({_id:id,ownerId}).lean();if(!result)throw new NotFoundException();return result;}
+  async scenario(ownerId:string,id:string,dto:ScenarioDto){const r=await this.result(ownerId,id);return {curve:scenario(r.data,dto.daysForward,dto.ivPoints)};}
   async explain(ownerId:string,id:string){return this.explainService.explain((await this.result(ownerId,id)).data);}
 }
 @Controller() @UseGuards(AuthGuard) export class StrategyController{
@@ -25,6 +26,7 @@ import {ExplainModule,ExplainService} from './explain';
   @Post('strategies') save(@Req() req:AuthRequest,@Body() dto:StrategyDto){return this.s.save(req.userId,dto);}
   @Post('strategies/analyze') analyze(@Req() req:AuthRequest,@Body() dto:StrategyDto){return this.s.calculate(req.userId,dto);}
   @Get('results/:id') result(@Req() req:AuthRequest,@Param('id') id:string){return this.s.result(req.userId,id);}
+  @Post('results/:id/scenario') scenario(@Req() req:AuthRequest,@Param('id') id:string,@Body() dto:ScenarioDto){return this.s.scenario(req.userId,id,dto);}
   @Post('results/:id/explain') explain(@Req() req:AuthRequest,@Param('id') id:string){return this.s.explain(req.userId,id);}
 }
 @Module({imports:[AuthModule,ChainModule,DatabaseModule,ExplainModule],controllers:[StrategyController],providers:[StrategyService]}) export class StrategyModule{}

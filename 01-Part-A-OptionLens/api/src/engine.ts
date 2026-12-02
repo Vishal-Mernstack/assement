@@ -68,3 +68,8 @@ export function analyze(legs:Leg[],lotSize:number,spot:number,t:number,r:number)
   const curve=xs.map(s=>({spot:s,expiry:payoff(legs,lotSize,s),today:details.every(l=>l.iv!==null)?details.reduce((a,l)=>a+units(l,lotSize)*(price(l.type,s,l.strike,t,r,l.iv!)-l.premium),0):null}));
   return {legs:details,netGreeks,...metrics,curve,spot,lotSize,timeYears:t,riskFreeRate:r};
 }
+
+export function scenario(result:ReturnType<typeof analyze>,daysForward:number,ivPoints:number){
+ const remaining=Math.max(0,result.timeYears-daysForward/365);
+ return result.curve.map(point=>({spot:point.spot,expiry:point.expiry,today:remaining===0?point.expiry:result.legs.every(l=>l.iv!==null)?result.legs.reduce((total,l)=>total+units(l,result.lotSize)*(price(l.type,point.spot,l.strike,remaining,result.riskFreeRate,Math.max(0,l.iv!+ivPoints/100))-l.premium),0):null}));
+}

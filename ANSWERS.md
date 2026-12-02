@@ -34,7 +34,7 @@ Using one at-the-money volatility for every strike would give model prices that 
 
 OptionLens solves implied volatility separately for every leg using its market LTP, snapshot spot, expiry and rate. It flags invalid or non-convergent values rather than substituting a universal volatility. For a future live system I would retain the full strike/expiry surface, handle stale quotes and spread quality, and document whether scenario calculations use fixed strike IV or a moving surface. The current snapshot model holds each leg's IV fixed.
 
-Sources read: [Options Industry Council — Technical Information](https://www.optionseducation.org/referencelibrary/faq/technical-information); [CME Group — Learn about Convexity](https://www.cmegroup.com/education/courses/introduction-to-cvol/learn-about-convexity).
+Sources consulted by AI during research: [Options Industry Council — Volatility Skew and Options: An Overview](https://www.optionseducation.org/news/volatility-skew-and-options-an-overview-1); [CME Group — Learn about Convexity](https://www.cmegroup.com/education/courses/introduction-to-cvol/learn-about-convexity); [Stylized patterns of implied volatility in India: a case study of NSE Nifty options (study abstract)](https://doi.org/10.1108/jibr-12-2013-0103). Candidate should read these independently.
 
 ## 5. Explaining risk
 
