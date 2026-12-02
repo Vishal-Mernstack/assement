@@ -8,8 +8,8 @@ export interface ExplainProvider{explain(result:Result,allowed:Statements):Promi
 function statements(r:Result):Statements{
   const money=(v:number|string)=>typeof v==='string'?v:'₹'+v.toFixed(2);
   const g=r.netGreeks;
-  return {direction:[g===null?'Directional sensitivity is unavailable because at least one leg has invalid or undefined Greeks.':g.delta>1e-8?'At the snapshot, a small rise in the underlying tends to help the strategy.':g.delta< -1e-8?'At the snapshot, a small fall in the underlying tends to help the strategy.':'At the snapshot, first-order directional sensitivity is near neutral.'],
-    risk:['At expiry, maximum loss is '+money(r.maxLoss)+' and maximum profit is '+money(r.maxProfit)+'.'],
+  return {direction:[g===null?'Directional sensitivity is unavailable because at least one leg has invalid or undefined Greeks.':g.delta>1e-8?'At the snapshot, a small rise in the underlying tends to help the strategy; this is a local sensitivity, not a forecast.':g.delta< -1e-8?'At the snapshot, a small fall in the underlying tends to help the strategy; this is a local sensitivity, not a forecast.':'At the snapshot, first-order directional sensitivity is near neutral.'],
+    risk:['At expiry, maximum loss is '+money(r.maxLoss)+' and maximum profit is '+money(r.maxProfit)+'. This excludes transaction charges.'],
     sensitivities:[g===null?'Time and volatility sensitivities are unavailable.':(g.theta>=0?'Time passing tends to help or leave value unchanged locally.':'Time passing tends to hurt locally.')+' '+(g.vega>=0?'Higher volatility tends to help or leave value unchanged locally.':'Higher volatility tends to hurt locally.')+' Sensitivities change as market conditions change.']};
 }
 class MockProvider implements ExplainProvider{async explain(r:Result,a:Statements){void r;return {direction:a.direction[0],risk:a.risk[0],sensitivities:a.sensitivities[0]};}}

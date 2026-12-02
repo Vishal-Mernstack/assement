@@ -4,7 +4,7 @@ An educational multi-leg European option strategy analyser.
 
 ## Start
 
-Requirements: Docker Engine and Docker Compose v2. From this folder run:
+Requirements: Docker Engine and Docker Compose v2.20+ (root Compose uses include). From this folder run:
 
 ```sh
 docker compose up --build
@@ -23,6 +23,8 @@ docker compose run --rm --no-deps web npm run lint
 ```
 
 Alternatively cd api, npm install, npx prisma generate, npm test. Frontend: cd web, npm install, npm run build. Package installation requires network. Prettier scripts are included. CI is described in the repository; inspect actual results before claiming a pass.
+
+You may also run `docker compose up --build` from the repository root; the root Compose file includes this project's services.
 
 ## Architecture
 

@@ -9,10 +9,9 @@ Three assessment parts, preserved in separate folders.
 
 The original assignment PDF remains unchanged. For evaluator convenience, root REVIEW.md and ANSWERS.md link to the corresponding full documents.
 
-## Local startup
+## Local startup (Docker Compose v2.20+)
 
 ```sh
-cd 01-Part-A-OptionLens
 docker compose up --build
 ```
 

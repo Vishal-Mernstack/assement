@@ -46,14 +46,14 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: 01-Part-A-OptionLens
+        working-directory: .
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: docker compose up --build -d --wait
-      - run: node scripts/smoke.mjs
+      - run: node 01-Part-A-OptionLens/scripts/smoke.mjs
       - if: always()
         run: docker compose logs --no-color
       - if: always()
