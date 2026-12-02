@@ -10,7 +10,7 @@ import {ExplainModule,ExplainService} from './explain';
   constructor(private db:Database,private chains:ChainService,private explainService:ExplainService){}
   async prepare(ownerId:string,dto:StrategyDto){
     const c=await this.chains.find(ownerId,dto.chainId);
-    const legs:Leg[]=dto.legs.map(l=>{const option=c.options.find(o=>o.strike===l.strike&&o.type===l.type);if(!option||option.ltp===undefined)throw new BadRequestException('Leg missing from chain');return {...l,premium:option.ltp};});
+    const legs:Leg[]=dto.legs.map(l=>{const option=c.options.find(o=>o.strike===l.strike&&o.type===l.type);if(!option||typeof option.ltp!=='number'||!Number.isFinite(option.ltp))throw new BadRequestException('Leg missing from chain');return {...l,premium:option.ltp};});
     return {c,legs};
   }
   async save(ownerId:string,dto:StrategyDto){const {legs}=await this.prepare(ownerId,dto);return this.db.strategy.create({data:{ownerId,name:dto.name,chainId:dto.chainId,legs:{create:legs}},include:{legs:true}});}

@@ -40,7 +40,7 @@ Buy one 24000 CE at 150 and sell one 24200 CE at 70, lot size 75. Debit = (150�
 
 Postgres stores premiums and strikes as DECIMAL(18,6); the analytical engine uses JS double precision, avoids rounding intermediate values and formats rupees to two decimal places in the UI. Extremely large quantities and tiny values are outside its intended range; production use should set bounds and adopt decimal arithmetic for accounting. Dates are explicit ISO timestamps with an offset or Z, stored verbatim and converted to milliseconds for calculation. CSV currently accepts one symbol and expiry per snapshot and validates headers, numeric fields, prices, types, uniqueness and expiry.
 
-Passwords are bcrypt-hashed and JWTs expire after two hours. Tokens are held in browser session storage (XSS risk; production should use secure HttpOnly cookies, rate limiting and stronger operational controls). The local demo account is intentionally public: do not store sensitive data.
+Passwords are bcrypt-hashed and JWTs expire after two hours. Tokens are held in browser session storage (XSS risk; production should use secure HttpOnly cookies and distributed rate limiting; this implementation uses Helmet and per-process request throttling). The local demo account is intentionally public: do not store sensitive data.
 
 ## AI provider
 
@@ -52,4 +52,4 @@ Suggested: Vercel web root 01-Part-A-OptionLens/web with NEXT_PUBLIC_API_URL set
 
 ## Known limitations and unfinished verification
 
-No live market feed or broker integration is required or implemented. No optional feature selected. No trading charges included in Part A. Exact risk assumes same-expiry European options, static contract lot size, nonnegative spot and entry at LTP. CSV uses a synthetic dataset. Current repository has not been built or tested in a Docker-capable environment by this assistant; dependency installation and full end-to-end validation are still required. Live URL and 5–7 minute recording are not yet available. The candidate must verify the real LLM prompt with actual output, complete deployment and record the demo.
+No live market feed or broker integration is required or implemented. No optional feature selected. No trading charges included in Part A. Exact risk assumes same-expiry European options, static contract lot size, nonnegative spot and entry at LTP. CSV uses a synthetic dataset. Initial GitHub Actions run confirmed 11 API tests passed and the web build and Part B tests passed, but the API TypeScript build failed on a nullable premium. The null guard has been corrected; inspect the latest CI run for verification. Full Docker end-to-end validation remains required. Live URL and 5–7 minute recording are not yet available. The candidate must verify the real LLM prompt with actual output, complete deployment and record the demo.

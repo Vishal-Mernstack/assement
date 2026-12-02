@@ -17,7 +17,7 @@ export function validateChain(dto:UploadDto):OptionRow[]{
     if(a.length!==8||a.some(x=>x===''))fail('Expected eight nonempty fields');
     const [symbol,expiry,strike,type,ltp,bid,ask,oi]=a;
     const numbers=[strike,ltp,bid,ask,oi].map(Number);
-    if(numbers.some(x=>!Number.isFinite(x)||x<0)||numbers[0]<=0||!Number.isInteger(numbers[4]))fail('Invalid numeric field');
+    if(numbers.some(x=>!Number.isFinite(x)||x<0||x>1000000000)||numbers[0]<=0||!Number.isInteger(numbers[4]))fail('Invalid numeric field');
     if(numbers[2]>numbers[3])fail('Bid exceeds ask');
     if(type!=='CE'&&type!=='PE')fail('Type must be CE or PE');
     try{timeToExpiry(expiry,dto.snapshotTime);}catch(e){fail((e as Error).message);}
@@ -25,12 +25,12 @@ export function validateChain(dto:UploadDto):OptionRow[]{
     const key=numbers[0]+':'+type;if(seen.has(key))fail('Duplicate strike and type');seen.add(key);
     rows.push({symbol,expiry,strike:numbers[0],type:type as Kind,ltp:numbers[1],bid:numbers[2],ask:numbers[3],oi:numbers[4]});
   }
-  if(!rows.length)throw new BadRequestException('CSV has no data');return rows;
+  if(!rows.length)throw new BadRequestException('CSV has no data');if(rows.length>10000)throw new BadRequestException('Maximum 10000 contracts per snapshot');return rows;
 }
 @Injectable() export class ChainService{
   async upload(ownerId:string,dto:UploadDto){const options=validateChain(dto);return Chains.create({ownerId,spot:dto.spot,lotSize:dto.lotSize,snapshotTime:dto.snapshotTime,symbol:options[0].symbol,expiry:options[0].expiry,options});}
   async find(ownerId:string,id:string){if(!mongoose.isValidObjectId(id))throw new NotFoundException('Chain not found');const chain=await Chains.findOne({_id:id,ownerId}).lean();if(!chain)throw new NotFoundException('Chain not found');return chain;}
-  list(ownerId:string){return Chains.find({ownerId}).select('-options').sort({createdAt:-1}).lean();}
+  list(ownerId:string){return Chains.find({ownerId}).select('-options').sort({createdAt:-1}).limit(100).lean();}
 }
 @Controller('chains') @UseGuards(AuthGuard) export class ChainController{
   constructor(private service:ChainService){}

@@ -4,6 +4,7 @@ export type Leg = {type: Kind; side: Side; strike: number; lots: number; premium
 export type Greeks = {delta:number;gamma:number;theta:number;vega:number};
 export const pdf = (x:number) => Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
 export function cdf(x:number):number {
+  if(x===0)return .5;
   const z=Math.abs(x), t=1/(1+0.2316419*z);
   const y=1-pdf(z)*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
   return x>=0?y:1-y;
