@@ -12,7 +12,7 @@ docker compose up --build
 
 The four services are web (3000), API (4000), PostgreSQL and MongoDB. Database health checks gate API startup; Prisma migrations run before the NestJS server starts. No .env is required for the isolated local demo. Copy .env.example and set a strong JWT secret for nonlocal use; never deploy local database credentials.
 
-Demo email: demo@optionlens.example; password: demo-optionlens-2026. In the UI select Load sample, upload the synthetic NIFTY snapshot (spot 24000, lot size 75, 2026-12-01T10:00:00+05:30). Choose a preset or build one to four legs, analyze, save and reopen. Snapshot expiry is intentionally historical/fixed; analysis uses its recorded time, not wall clock.
+Demo email: demo@optionlens.example; password: demo-optionlens-2026. In the UI select Load sample, upload the synthetic NIFTY snapshot (spot 24000, lot size 75, 2026-12-01T10:00:00+05:30). Choose a preset or build one to four legs, analyze, save and reopen. The snapshot uses fixed illustrative dates; analysis uses its recorded time, not wall clock.
 
 ## Tests and quality
 
@@ -27,6 +27,8 @@ Alternatively cd api, npm install, npx prisma generate, npm test. Frontend: cd w
 You may also run `docker compose up --build` from the repository root; the root Compose file includes this project's services.
 
 ## Architecture
+
+Frontend uses React useState for local workspace state, useEffect for data fetching/scenario debounce, and a shared typed fetch wrapper. CSS uses responsive grid, dark theme tokens, and a horizontally scrollable table to avoid extra UI dependencies.
 
 Next.js App Router provides a responsive single workspace with auth, upload, builder, saved strategies, results and explanation. NestJS modules expose REST endpoints and use class-validator DTOs, JWT guard and a global exception filter. PostgreSQL/Prisma stores users and saved strategies/legs; MongoDB/Mongoose stores immutable chain and computed result snapshots. Cross-database references are checked for ownership on access. Results have no dependency on saved strategies: analysis can be performed before saving.
 
@@ -50,6 +52,8 @@ EXPLAIN_PROVIDER=mock is default. To enable real provider, set EXPLAIN_PROVIDER=
 
 ## Deployment
 
+See [DEPLOYMENT.md](../DEPLOYMENT.md) for exact environment variables and verification steps. See [FACT_CHECK_REPORT.md](../FACT_CHECK_REPORT.md) for independent financial reference values.
+
 Suggested: Vercel web root 01-Part-A-OptionLens/web with NEXT_PUBLIC_API_URL set to the deployed API URL; API Docker service on a host supporting Node/Docker (e.g. Render) rooted at 01-Part-A-OptionLens/api, DATABASE_URL from managed PostgreSQL and MONGO_URL from managed MongoDB. Set PORT if required, WEB_ORIGIN to deployed frontend origin, JWT_SECRET, RISK_FREE_RATE, provider settings and optional demo seed credentials. The Dockerfile runs migrations on startup. Verify CORS, health, login, CSV and results against the public URLs. Free host availability varies.
 
 ## Integration smoke test
@@ -58,4 +62,4 @@ With Compose running, execute `node scripts/smoke.mjs` (Node 22). It verifies au
 
 ## Known limitations and unfinished verification
 
-No live market feed or broker integration is required or implemented. The one selected optional feature is the IV/time scenario slider. IV shifts are additive percentage points, clamped to zero; elapsed time is capped at expiry. At expiry the theoretical curve equals expiry payoff. No trading charges included in Part A. Exact risk assumes same-expiry European options, static contract lot size, nonnegative spot and entry at LTP. CSV uses a synthetic dataset. Initial GitHub Actions run confirmed 11 API tests passed and the web build and Part B tests passed, but the API TypeScript build failed on a nullable premium. The null guard has been corrected; inspect the latest CI run for verification. Full Docker end-to-end validation remains required. Live URL and 5–7 minute recording are not yet available. The candidate must verify the real LLM prompt with actual output, complete deployment and record the demo.
+No live market feed or broker integration is required or implemented. The one selected optional feature is the IV/time scenario slider. IV shifts are additive percentage points, clamped to zero; elapsed time is capped at expiry. At expiry the theoretical curve equals expiry payoff. No trading charges included in Part A. Exact risk assumes same-expiry European options, static contract lot size, nonnegative spot and entry at LTP. CSV uses a synthetic dataset. Initial GitHub Actions run confirmed 11 API tests passed and the web build and Part B tests passed, but the API TypeScript build failed on a nullable premium. The null guard has been corrected; inspect the latest CI run for verification. Full Docker end-to-end validation passed on commit ca4ca6e (run 46834716275). Later revisions have their own CI checks. Live URL and 5–7 minute recording are not yet available. The candidate must verify the real LLM prompt with actual output, complete deployment and record the demo.
