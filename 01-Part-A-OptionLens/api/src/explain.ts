@@ -12,7 +12,7 @@ function statements(r:Result):Statements{
     risk:['At expiry, maximum loss is '+money(r.maxLoss)+' and maximum profit is '+money(r.maxProfit)+'.'],
     sensitivities:[g===null?'Time and volatility sensitivities are unavailable.':(g.theta>=0?'Time passing tends to help or leave value unchanged locally.':'Time passing tends to hurt locally.')+' '+(g.vega>=0?'Higher volatility tends to help or leave value unchanged locally.':'Higher volatility tends to hurt locally.')+' Sensitivities change as market conditions change.']};
 }
-class MockProvider implements ExplainProvider{async explain(_r:Result,a:Statements){return {direction:a.direction[0],risk:a.risk[0],sensitivities:a.sensitivities[0]};}}
+class MockProvider implements ExplainProvider{async explain(r:Result,a:Statements){void r;return {direction:a.direction[0],risk:a.risk[0],sensitivities:a.sensitivities[0]};}}
 class RealProvider implements ExplainProvider{
   async explain(r:Result,a:Statements):Promise<Explanation>{
     const response=await fetch(process.env.LLM_URL||'https://api.openai.com/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+process.env.LLM_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:process.env.LLM_MODEL||'gpt-4o-mini',messages:[{role:'system',content:EXPLAIN_PROMPT},{role:'user',content:JSON.stringify({legs:r.legs,metrics:{maxProfit:r.maxProfit,maxLoss:r.maxLoss,netGreeks:r.netGreeks},allowed:a})}],temperature:0}),signal:AbortSignal.timeout(15000)});
