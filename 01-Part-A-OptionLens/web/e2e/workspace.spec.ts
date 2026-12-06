@@ -9,6 +9,12 @@ test('browser signup, upload, presets, analysis, chart, scenario, save, restore 
  await page.getByRole('button',{name:'Load sample'}).click();
  await page.getByRole('button',{name:'Upload snapshot'}).click();
  await expect(page.getByText('Snapshot uploaded. Build your strategy below.')).toBeVisible();
+ await page.getByRole('button',{name:'Show Iron condor',exact:true}).click();
+ await expect(page.getByText('Iron condor · educational preview')).toBeVisible();
+ await expect(page.getByText('Assistant · mock')).toBeVisible();
+ await page.getByRole('button',{name:'Apply slots to builder'}).click();
+ await expect(page.locator('.leg')).toHaveCount(4);
+ await expect(page.getByText('Assistant slots applied. Review them and analyze the strategy.')).toBeVisible();
  for(const [preset,count] of [['Long straddle',2],['Iron condor',4],['Bull call spread',2]] as const){
   await page.getByRole('button',{name:preset,exact:true}).click();
   await expect(page.locator('.leg')).toHaveCount(count);
